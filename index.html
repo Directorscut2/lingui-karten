@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lingui-Karten">
+<meta name="theme-color" content="#1a2744">
+<title>Angewandte Linguistik – Lernkarten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+/* ── RESET ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;font-size:16px}
+body{height:100%;font-family:'DM Sans',sans-serif;background:#0e1628;color:#f0ede8;overflow:hidden}
+
+/* ── PRINT ── */
+@media print{
+  .app-shell,.toolbar,.nav-bar,.review-row,.progress-wrap,.stats-bar{display:none!important}
+  .print-grid{display:grid!important}
+  body{background:#fff;color:#111;overflow:auto;height:auto}
+  .print-card{break-inside:avoid;border:1px solid #ccc;border-radius:8px;padding:14px 16px;margin:0;background:#fff}
+  .pc-term{font-family:'DM Serif Display',serif;font-size:16px;font-weight:400;color:#1a2744;border-bottom:1px solid #ddd;padding-bottom:6px;margin-bottom:8px}
+  .pc-ch{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+  .pc-label{font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-top:8px;margin-bottom:3px}
+  .pc-def-l{color:#1a5fa0}.pc-ex-l{color:#555}.pc-link-l{color:#8a6200}
+  .pc-body{font-size:11px;line-height:1.55;color:#222}
+  .print-header{display:block!important;text-align:center;padding:20px 0 30px;font-family:'DM Serif Display',serif;font-size:22px;color:#1a2744}
+  .print-sub{font-family:'DM Sans',sans-serif;font-size:12px;color:#666;margin-top:6px}
+}
+@media screen{.print-grid{display:none!important}.print-header{display:none!important}}
+
+/* ── APP SHELL ── */
+.app-shell{
+  display:flex;flex-direction:column;height:100%;
+  max-width:480px;margin:0 auto;
+  background:#0e1628;
+}
+
+/* ── HEADER ── */
+.app-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:env(safe-area-inset-top,12px) 20px 12px;
+  padding-top:max(env(safe-area-inset-top),14px);
+  background:#0e1628;
+  flex-shrink:0;
+}
+.app-title{
+  font-family:'DM Serif Display',serif;
+  font-size:18px;letter-spacing:.01em;color:#e8e4dd;
+}
+.btn-icon{
+  background:none;border:1px solid rgba(255,255,255,.18);
+  color:#c8c4bc;border-radius:8px;
+  padding:7px 11px;font-size:12px;font-family:'DM Sans',sans-serif;
+  cursor:pointer;transition:all .15s;
+}
+.btn-icon:hover{background:rgba(255,255,255,.08)}
+
+/* ── CHAPTER SELECT ── */
+.chapter-bar{
+  padding:0 20px 12px;flex-shrink:0;
+}
+.chapter-select{
+  width:100%;background:#1c2a45;border:1px solid rgba(255,255,255,.12);
+  color:#e8e4dd;border-radius:10px;padding:10px 14px;
+  font-family:'DM Sans',sans-serif;font-size:14px;
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;
+}
+
+/* ── STATS ── */
+.stats-bar{
+  display:flex;gap:8px;padding:0 20px 14px;flex-shrink:0;
+}
+.stat{
+  flex:1;background:#1c2a45;border-radius:10px;
+  padding:8px 6px;text-align:center;
+  border:1px solid rgba(255,255,255,.08);
+}
+.stat-n{font-size:20px;font-weight:500;line-height:1}
+.stat-l{font-size:10px;color:#7a8aaa;margin-top:3px;letter-spacing:.04em}
+.s-tot .stat-n{color:#e8e4dd}
+.s-ok .stat-n{color:#4ec99e}
+.s-nok .stat-n{color:#e07070}
+.s-rem .stat-n{color:#7ab4f5}
+
+/* ── PROGRESS ── */
+.progress-wrap{padding:0 20px 14px;flex-shrink:0}
+.progress-track{height:3px;background:rgba(255,255,255,.1);border-radius:2px}
+.progress-fill{height:3px;background:linear-gradient(90deg,#3a7bd5,#4ec99e);border-radius:2px;transition:width .4s ease}
+.progress-label{font-size:11px;color:#7a8aaa;margin-top:5px;text-align:right}
+
+/* ── CARD AREA ── */
+.card-area{
+  flex:1;display:flex;flex-direction:column;
+  padding:0 20px;overflow:hidden;
+}
+
+.card-meta{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:10px;
+}
+.ch-badge{
+  font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;
+  background:#1c2a45;border:1px solid rgba(255,255,255,.12);
+  color:#7ab4f5;padding:4px 10px;border-radius:6px;
+}
+.card-num{font-size:12px;color:#7a8aaa}
+
+/* ── FLIP CARD ── */
+.card-wrap{
+  flex:1;perspective:1200px;cursor:pointer;
+  min-height:0;
+}
+.card-inner{
+  width:100%;height:100%;
+  transform-style:preserve-3d;
+  transition:transform .5s cubic-bezier(.4,0,.2,1);
+  position:relative;
+}
+.card-wrap.flipped .card-inner{transform:rotateY(180deg)}
+
+.card-face{
+  position:absolute;inset:0;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;padding:24px 22px 20px;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+.card-front{
+  background:linear-gradient(145deg,#1e3060 0%,#162448 100%);
+  border:1px solid rgba(255,255,255,.1);
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+}
+.card-back{
+  background:#f7f4ef;
+  transform:rotateY(180deg);
+  border:1px solid #ddd;
+}
+
+.front-label{
+  font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(122,164,245,.7);margin-bottom:16px;
+}
+.front-term{
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(26px,7vw,36px);
+  line-height:1.15;color:#f0ede8;
+  margin-bottom:24px;
+}
+.front-hint{
+  font-size:12px;color:rgba(255,255,255,.35);
+  display:flex;align-items:center;gap:6px;
+  margin-top:auto;
+}
+.hint-icon{font-size:16px;animation:pulse 2.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.7}}
+
+/* BACK */
+.back-section{margin-bottom:14px}
+.back-section:last-child{margin-bottom:0}
+.back-label{
+  font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;
+  margin-bottom:5px;
+}
+.bl-def{color:#1a5fa0}
+.bl-ex{color:#555}
+.bl-link{color:#8a6200}
+.back-body{
+  font-size:13.5px;line-height:1.6;color:#1a1a1a;
+  padding:8px 12px;border-radius:8px;
+  border-left:3px solid;
+}
+.bb-def{background:#e8f2fc;border-color:#3a7bd5}
+.bb-ex{background:#f0f0ee;border-color:#aaa}
+.bb-link{background:#fdf4de;border-color:#c9a030}
+
+/* ── REVIEW ROW ── */
+.review-row{
+  display:none;gap:10px;padding:12px 20px 0;flex-shrink:0;
+}
+.review-row.visible{display:flex}
+.btn-review{
+  flex:1;padding:13px;border-radius:12px;
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;
+  border:none;cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn-nok{background:#3a1a1a;color:#e07070;border:1px solid #5a2a2a}
+.btn-nok:active{background:#4a2020}
+.btn-ok{background:#0e2e20;color:#4ec99e;border:1px solid #1a4a30}
+.btn-ok:active{background:#1a3e28}
+
+/* ── NAV BAR ── */
+.nav-bar{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 20px;
+  padding-bottom:max(env(safe-area-inset-bottom),14px);
+  flex-shrink:0;background:#0e1628;
+}
+.btn-nav{
+  flex:1;background:#1c2a45;border:1px solid rgba(255,255,255,.12);
+  color:#c8c4bc;border-radius:12px;padding:13px;
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;
+  cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn-nav:active{background:#243452;transform:scale(.97)}
+.btn-nav:disabled{opacity:.35;cursor:default}
+.nav-count{
+  font-size:13px;color:#7a8aaa;min-width:52px;text-align:center;
+}
+
+/* ── MODAL (install hint) ── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);
+  z-index:100;align-items:flex-end;justify-content:center;
+}
+.modal-overlay.open{display:flex}
+.modal-box{
+  background:#1c2a45;border-radius:20px 20px 0 0;
+  padding:24px 24px max(env(safe-area-inset-bottom),24px);
+  width:100%;max-width:480px;border-top:1px solid rgba(255,255,255,.12);
+}
+.modal-title{
+  font-family:'DM Serif Display',serif;font-size:20px;color:#e8e4dd;
+  margin-bottom:12px;
+}
+.modal-step{
+  display:flex;gap:12px;align-items:flex-start;
+  margin-bottom:12px;font-size:14px;line-height:1.55;color:#c8c4bc;
+}
+.step-num{
+  background:#3a7bd5;color:#fff;border-radius:50%;
+  width:22px;height:22px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:500;margin-top:1px;
+}
+.modal-close{
+  width:100%;margin-top:16px;padding:13px;
+  background:#3a7bd5;color:#fff;border:none;border-radius:12px;
+  font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;
+  cursor:pointer;
+}
+
+/* ── PRINT GRID ── */
+.print-grid{
+  display:none;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  padding:10px;
+}
+.print-header{display:none}
+</style>
+</head>
+<body>
+
+<!-- PRINT HEADER (only visible when printing) -->
+<div class="print-header">
+  Angewandte Linguistik in Sprachberufen II
+  <div class="print-sub">48 Lernkarten · Braun Simon · ZHAW BA Kommunikation und Medien · FS 2026</div>
+</div>
+
+<!-- PRINT GRID -->
+<div class="print-grid" id="printGrid"></div>
+
+<!-- APP SHELL -->
+<div class="app-shell" id="appShell">
+
+  <div class="app-header">
+    <div class="app-title">Lingui-Karten</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-icon" onclick="shuffleDeck()">&#x21C4; Mischen</button>
+      <button class="btn-icon" onclick="window.print()">&#x2399; Drucken</button>
+      <button class="btn-icon" onclick="document.getElementById('installModal').classList.add('open')">&#x2B06; iPhone</button>
+    </div>
+  </div>
+
+  <div class="chapter-bar">
+    <select class="chapter-select" id="chapterSel" onchange="filterChapter()">
+      <option value="all">Alle Kapitel (48 Begriffe)</option>
+      <option value="HS 1.1">HS 1.1 – Sprache, Welt &amp; Wahrnehmung</option>
+      <option value="HS 1.2">HS 1.2 – Sprache und Daten</option>
+      <option value="HS 2.1">HS 2.1 – Mehrsprachigkeit</option>
+      <option value="HS 2.2">HS 2.2 – Domäne &amp; Sprachgebrauch</option>
+      <option value="HS 3.1">HS 3.1 – Literacies</option>
+      <option value="HS 3.2">HS 3.2 – Sprache &amp; Partizipation</option>
+      <option value="FS 1.1">FS 1.1 – Zugänge zur Kommunikation</option>
+      <option value="FS 1.2">FS 1.2 – Kommunikative Schnittstellen</option>
+      <option value="FS 2.1">FS 2.1 – Sprachnormen</option>
+      <option value="FS 2.2">FS 2.2 – Mehrsprachigkeit &amp; Technologie</option>
+      <option value="FS 3.1">FS 3.1 – Sprachwandel</option>
+      <option value="FS 3.2">FS 3.2 – Entwicklungsszenarien</option>
+    </select>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat s-tot"><div class="stat-n" id="sTot">48</div><div class="stat-l">Gesamt</div></div>
+    <div class="stat s-ok"><div class="stat-n" id="sOk">0</div><div class="stat-l">Gewusst</div></div>
+    <div class="stat s-nok"><div class="stat-n" id="sNok">0</div><div class="stat-l">Nochmal</div></div>
+    <div class="stat s-rem"><div class="stat-n" id="sRem">48</div><div class="stat-l">Offen</div></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progFill" style="width:2%"></div></div>
+    <div class="progress-label" id="progLabel">1 / 48</div>
+  </div>
+
+  <div class="card-area">
+    <div class="card-meta">
+      <span class="ch-badge" id="chBadge">HS 1.1</span>
+      <span class="card-num" id="cardNum">Karte 1</span>
+    </div>
+
+    <div class="card-wrap" id="cardWrap" onclick="flipCard()">
+      <div class="card-inner" id="cardInner">
+        <div class="card-face card-front">
+          <div class="front-label">Begriff</div>
+          <div class="front-term" id="frontTerm">Framing</div>
+          <div class="front-hint"><span class="hint-icon">👆</span>Karte antippen zum Umdrehen</div>
+        </div>
+        <div class="card-face card-back" id="cardBack">
+          <div class="back-section">
+            <div class="back-label bl-def">Definition</div>
+            <div class="back-body bb-def" id="bDef"></div>
+          </div>
+          <div class="back-section">
+            <div class="back-label bl-ex">Beispiel</div>
+            <div class="back-body bb-ex" id="bEx"></div>
+          </div>
+          <div class="back-section">
+            <div class="back-label bl-link">Verknüpfung im Kapitel</div>
+            <div class="back-body bb-link" id="bLink"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="review-row" id="reviewRow">
+    <button class="btn-review btn-nok" onclick="mark(false)">✕ Nochmal</button>
+    <button class="btn-review btn-ok" onclick="mark(true)">✓ Gewusst</button>
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn-nav" id="btnPrev" onclick="prev()" disabled>&#8592; Zurück</button>
+    <span class="nav-count" id="navCount">1 / 48</span>
+    <button class="btn-nav" id="btnNext" onclick="next()">Weiter &#8594;</button>
+  </div>
+
+</div>
+
+<!-- INSTALL MODAL -->
+<div class="modal-overlay" id="installModal" onclick="this.classList.remove('open')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-title">Auf iPhone-Homescreen speichern</div>
+    <div class="modal-step"><div class="step-num">1</div><div>Diese HTML-Datei in Safari öffnen (nicht Chrome)</div></div>
+    <div class="modal-step"><div class="step-num">2</div><div>Unten auf das <strong>Teilen-Symbol</strong> tippen (Quadrat mit Pfeil nach oben)</div></div>
+    <div class="modal-step"><div class="step-num">3</div><div><strong>«Zum Home-Bildschirm»</strong> wählen und bestätigen</div></div>
+    <div class="modal-step"><div class="step-num">4</div><div>Die App erscheint als <strong>«Lingui-Karten»</strong> auf deinem Homescreen und läuft offline</div></div>
+    <button class="modal-close" onclick="document.getElementById('installModal').classList.remove('open')">Verstanden</button>
+  </div>
+</div>
+
+<script>
+const ALL = [
+  {ch:"HS 1.1",t:"Framing",def:"Framing bezeichnet das Setzen von Deutungsrahmen: Durch die Wahl bestimmter Begriffe steuert die Senderin, wie Adressatinnen Inhalte interpretieren und welche mentalen Bilder aktiviert werden. Framing entscheidet, was sichtbar wird – und was nicht.",ex:"Apple nennt das iPhone nicht 'Gerät mit besserem Prozessor', sondern 'die persönlichste Technologie, die du je besessen hast'. Das ist Framing durch Identitäts- statt Leistungsrahmen. 'Flüchtlingsstrom' vs. 'schutzsuchende Menschen' – gleicher Sachverhalt, anderer Frame.",link:"Framing wirkt durch Begriffe/Konzepte. Er wird durch den Kontext transportiert und bestimmt mit, welcher Stil angemessen ist. Die Wirkung auf das Publikum ist die Perlokution – Framing erhöht die Chance, dass Illokution und Perlokution übereinstimmen."},
+  {ch:"HS 1.1",t:"Illokution, Lokution, Perlokution",def:"Drei Ebenen des Sprachhandelns (Austin/Searle): Lokution = der Akt des Sprechens von Wörtern. Illokution = die beabsichtigte Handlung (bitten, warnen, versprechen). Perlokution = die tatsächliche Wirkung beim Gegenüber. Misserfolg: Illokution und Perlokution fallen auseinander.",ex:"Simon sagt am Set: 'Es wird langsam dunkel.' Illokution: er fordert die Crew auf, das Licht anzupassen. Perlokution A (Erfolg): Crew justiert. Perlokution B (Misserfolg): Crew denkt 'schöner Sonnenuntergang' und handelt nicht.",link:"Framing beeinflusst, ob die Illokution richtig verstanden wird. Kontext ist Voraussetzung, damit eine Äusserung als Illokution erkannt werden kann. Stil entscheidet, wie direkt oder indirekt eine Illokution verpackt wird."},
+  {ch:"HS 1.1",t:"Kontext",def:"Kontext = die Gesamtheit der kommunikativen Umstände: Ort, Zeit, beteiligte Personen, Rollen, geteiltes Vorwissen. Erst der Kontext macht Äusserungen vollständig verständlich. Rezipientinnen ergänzen aktiv Kontextwissen beim Verstehen (Kohärenzbildung).",ex:"'Angebrannt, Tür zu, sorry!' ergibt nur im Kontext (Kochen, offene Tür, Polenta) Sinn. Im Apple-Newsroom: 'Schick das raus vor EOD' – verstehbar nur mit Arbeitskontext (End of Day = 18 Uhr).",link:"Kontext ist Grundbedingung für Framing. Stil wird durch den Kontext mitbestimmt. Illokutionen können nur im richtigen Kontext als solche erkannt werden."},
+  {ch:"HS 1.1",t:"Stil",def:"Stil = die funktionale Wahl zwischen mehreren sprachlich korrekten Möglichkeiten. Nicht Ästhetik, sondern situative Angemessenheit: Wer Stil beherrscht, wählt in jedem Kontext die Variante, die für Publikum, Medium und Zweck am besten passt.",ex:"Slack an Kollegen: 'Hey, können wir den Launch-Text nochmal checken?' Formelle Medienmitteilung: 'Wir bitten um eine abschliessende Überprüfung der Kommunikationsmaterialien.' Inhaltlich identisch, stilistisch verschieden.",link:"Stil ist die Umsetzung von Kontext-Wissen und Framing. Wer Stil beherrscht, verpackt Illokutionen so, dass die gewünschte Perlokution wahrscheinlicher wird."},
+  {ch:"HS 1.2",t:"Korpus",def:"Ein Korpus = digitalisierte, systematisch zusammengestellte Sammlung authentischer Sprachäusserungen. Primärdaten (Texte) + Metadaten (Autor, Datum, Medium). Grundlage der empirischen Korpuslinguistik – im Gegensatz zu konstruierten Beispielen (Armchair Linguist).",ex:"Swiss-AL = Schweizer Webkorpus der ZHAW, ca. 1,5 Milliarden Wörter aus öffentlichen Quellen (NZZ, SRF) in allen Landessprachen. Ermöglicht Analyse, wie 'Digitalisierung' im Schweizer Mediendiskurs 2019–2024 verwendet wurde.",link:"Das Korpus ist die Datenbasis für Keyword- und Kollokationsanalysen. Die Entscheidung corpus-based vs. corpus-driven bestimmt die Forschungsstrategie."},
+  {ch:"HS 1.2",t:"Keyword",def:"Keywords = Wörter, die in einem spezifischen Korpus statistisch signifikant häufiger vorkommen als in einem allgemeinen Vergleichskorpus. Nicht manuell ausgewählt, sondern berechnet (z.B. Log-Likelihood). Sie zeigen, was für einen Diskurs charakteristisch ist.",ex:"Im Brexit-Diskurs der Schweizer Medien 2019: Keywords sind 'Unterhaus', 'geregelter Austritt', 'May'. In Apple-Launch-Briefings könnten 'privacy', 'seamless', 'ecosystem' Keywords sein.",link:"Keywords entstehen aus dem Korpus und zeigen den dominanten Frame eines Diskurses – direkte Brücke zu Framing (HS 1.1). Corpus-driven-Analysen produzieren Keywords als Ergebnis."},
+  {ch:"HS 1.2",t:"Kollokation",def:"Kollokationen = Wortverbindungen, die statistisch signifikant häufig gemeinsam vorkommen. Nicht frei kombinierbar, kulturell und domänenspezifisch. 'Starker Kaffee', nicht 'mächtiger Kaffee' – obwohl semantisch möglich.",ex:"Brexit-Korpus: 'harter Brexit', 'weicher Brexit'. Apple-Marketing: 'cutting-edge', 'seamless experience'. Filmfach: 'tiefer Fokus', 'harte Schnitte'. Diese Kollokationen zeigen Domänenexpertise.",link:"Kollokationen entstehen durch Muster im Korpus. Sie sind eng mit Framing verbunden: Die Kollokationen um einen Begriff prägen seinen Frame. Keywords zeigen, welche Begriffe dominant sind; Kollokationen zeigen, mit wem sie auftreten."},
+  {ch:"HS 1.2",t:"Corpus-based / Corpus-driven",def:"Zwei Erkenntnislogiken: Corpus-based (deduktiv) = vorab aufgestellte Hypothesen werden durch Korpusanalyse überprüft. Corpus-driven (induktiv) = das Korpus wird zuerst ausgewertet, Hypothesen entstehen danach.",ex:"Corpus-based: 'Wir vermuten, Digitalisierung wird seit 2020 positiver konnotiert' → Überprüfung durch Korpus. Corpus-driven: alle häufigen Wörter im Corona-Korpus analysieren und dann erst Frames entdecken.",link:"Der Ansatz bestimmt, wie Korpora eingesetzt werden. Keywords und Kollokationen entstehen bei corpus-driven als Ergebnisse. Bezug zur Deskription (FS 2.1): Corpus-driven ist deskriptiv par excellence."},
+  {ch:"HS 2.1",t:"Code-Switching",def:"Code-Switching = schneller Wechsel zwischen zwei oder mehr Sprachen/Varietäten innerhalb einer Kommunikationssituation. Keine Schwäche, sondern kommunikative Ressource: Ausdruck von Identität, Gruppensolidarität oder kontextueller Anpassung.",ex:"Apple Zürich: Meeting auf Englisch, Mittagessen auf Mundart. Der Wechsel markiert formell vs. informell. Schweizer WG: 'Hey, hast du gesehen, de Züri-Match isch abgesagt gsi?'",link:"Code-Switching setzt ein breites Repertoire voraus. Beim Wechsel wirkt Transfer. Die Sprachbiografie erklärt, warum jemand in bestimmten Situationen welchen Code wählt."},
+  {ch:"HS 2.1",t:"Repertoire",def:"Sprachliches Repertoire = die Gesamtheit aller Sprachen, Varietäten, Register und kommunikativen Praktiken einer Person. Dynamisch, verändert sich im Laufe des Lebens. Breites Repertoire = zentrale Voraussetzung für Sprachberufe.",ex:"Simons Repertoire: Standarddeutsch (Texte), Schweizerdeutsch (informell), Englisch (Apple-Meetings), Filmfachsprache (Drehbuch), Marketing-Varietät (Pressemitteilungen).",link:"Das Repertoire ist das übergeordnete Konzept: Code-Switching schöpft aus ihm. Transfer erklärt, wie Sprachen interagieren. Die Sprachbiografie zeigt, wie es entstanden ist. Breites Repertoire = weniger Reibungsverluste an Schnittstellen (FS 1.2)."},
+  {ch:"HS 2.1",t:"Sprachbiografie",def:"Die Sprachbiografie dokumentiert und reflektiert die Geschichte des eigenen Spracherwerbs: Welche Sprachen wann, wo und wie erworben? Welche Rolle spielten Familie, Schule, Beruf, Migration?",ex:"Simon: L1 Deutsch/Schweizerdeutsch, L2 Englisch durch Schule und Filmbranche, fachsprachliche Erweiterung durch SAE (Film) und Apple (Tech/Marketing). Wissen um Biografie hilft, Transfer-Fehler zu erkennen.",link:"Die Sprachbiografie erklärt das Repertoire. Code-Switching-Muster sind oft biografisch verankert. Im Beruf: Wer seine Biografie kennt, kann Stärken einsetzen."},
+  {ch:"HS 2.1",t:"Transfer",def:"Transfer = Übertragung sprachlicher Eigenschaften aus einer bekannten auf eine neue Sprache. Positiver Transfer: Gemeinsamkeiten erleichtern Lernen. Negativer Transfer (Interferenz): Unterschiede erzeugen Fehler (false friends).",ex:"Positiv: Deutsch 'Winter' / Englisch 'winter'. Negativ: Deutsch 'Gift' = Englisch 'poison', nicht 'gift'. Filmfach: Verb ans Ende stellen im Englischen. In MÜ-Systemen: Transfer-Fehler aus Trainingsdaten werden reproduziert.",link:"Transfer erklärt, wie Sprachen im Repertoire interagieren. Positiver Transfer = Ressource beim Code-Switching; negativer Transfer = Fehlerquelle. Bezug zu Post-Editing (FS 2.2): Transfer-Fehler in MÜ müssen erkannt werden."},
+  {ch:"HS 2.2",t:"Variation",def:"Sprachliche Variation = die Tatsache, dass eine Einzelsprache nicht uniform gebraucht wird. Variation zeigt sich auf allen sprachlichen Ebenen. Sie ist das Grundphänomen, aus dem Varietäten entstehen.",ex:"Im Deutschen: 'Anke' vs. 'Butter' (regional), 'flexen' vs. 'angeben' (sozial), 'Appendizitis' vs. 'Blinddarmentzündung' (funktional). Dieselbe Person schreibt Mundart-WhatsApp und formelle E-Mails.",link:"Variation ist der Oberbegriff; Varietäten sind seine stabilen Ausprägungen. Fachsprache und Funktiolekt sind Ergebnisse funktionaler Variation. Wer Variation erkennt, versteht, wann Code-Switching passiert."},
+  {ch:"HS 2.2",t:"Varietät",def:"Eine Varietät = systematische, stabile Ausprägung einer Einzelsprache. Typen: diatopisch (Dialekt), diastratisch (Soziolekt), diaphasisch (Funktiolekt). Die Gesamtheit bildet das Diasystem.",ex:"Varietäten des Deutschen: Schweizerdeutsch (diatopisch), Jugendsprache (diastratisch), Pressesprache (diaphasisch). Simon bewegt sich täglich zwischen: Alltagssprache, Filmfachsprache, Marketing-Varietät, Bildungssprache (ZHAW).",link:"Varietät ist das Strukturkonzept: Variation erzeugt Varietäten. Fachsprache und Funktiolekt sind Untertypen. Das Repertoire besteht aus mehreren Varietäten; Code-Switching ist der Wechsel zwischen ihnen."},
+  {ch:"HS 2.2",t:"Fachsprache",def:"Fachsprachen = funktionale, bereichsspezifische Varietäten eines Tätigkeitsbereichs (Medizin, Recht, Film, Marketing). Merkmale: Terminologie, hoher Nominalanteil, Passiv, textsortspezifische Konventionen. Grad der Fachlichkeit variiert (Expert-Expert vs. Expert-Laie).",ex:"Filmfachsprache: 'Mise en Scène', 'Grading', 'Kamerafahrt'. Apple-intern: 'pipeline', 'deployment', 'QA cycle'. Für nicht-fachkundiges Management = Fachkommunikation Expert-Laie.",link:"Fachsprache ist der typische Funktiolekt eines Tätigkeitsbereichs. Für Verständlichkeit (HS 3.2) muss Fachsprache oft in zugänglichere Varietäten übersetzt werden."},
+  {ch:"HS 2.2",t:"Funktiolekt",def:"Funktiolekt (diaphasische Varietät) = Varietät, die durch den kommunikativen Zweck definiert wird. Kriterium ist die Funktion, nicht der Raum oder die soziale Gruppe. Fachsprachen, Pressesprache, Behördensprache = Funktiolekte.",ex:"Pressesprache als Funktiolekt: kurze Sätze, Inverted Pyramid, Zitat-Integration – unabhängig vom Autor. Simon bewegt sich zwischen: Marketing-Sprache (persuasiv), interne Dokumentation (sachlich), Social Media (interaktiv).",link:"Funktiolekt und Fachsprache überlappen stark. Variation und Varietät sind die Oberbegriffe. Im Beruf entscheidet die Wahl des richtigen Funktiolekts über Angemessenheit. Reibungsverluste entstehen, wenn verschiedene Funktiolekte aufeinanderprallen."},
+  {ch:"HS 3.1",t:"Literacy",def:"Literacy = grundlegend die Lese- und Schreibfähigkeit als Basis gesellschaftlicher Teilhabe. Modern: Literacy+ umfasst kommunikative Kompetenzen für Diskursteilhabe; Digital Literacy = Kompetenz, digitale multimodale Kommunikation zu erfassen, zu reflektieren und zu entwickeln.",ex:"Schweiz: ca. 800'000 Personen können nicht ausreichend lesen/schreiben. Digital Literacy: Wer eine Behörden-Website nicht navigieren kann, ist digital illiterat – unabhängig von Lese-Schreibkompetenz.",link:"Literacy ist Grundvoraussetzung für Partizipation (HS 3.2). Fehlende Literacy erzeugt Digital Divide. Multimodalität ist Kernelement von Digital Literacy."},
+  {ch:"HS 3.1",t:"multimodal",def:"Multimodalität = Verwendung mehrerer Zeichenmodalitäten: Text, Bild, Ton, Bewegtbild, Gestik, Typografie. In digitalen Medien die Regel. Wirkung ergibt sich aus dem Zusammenspiel aller Modi.",ex:"Apple-Produktvideo: Caption, Produktfotos, Musik, Voice-over, Animation. Kein Modus allein erzeugt die Gesamtwirkung. Eine Filmdokumentation ist per Definition multimodal.",link:"Multimodalität ist Kernelement von Digital Literacy. Modus (FS 1.1) = ein einzelner Kanal; Multimodalität = ihr Zusammenspiel. Rekontextualisierung verändert oft die modale Kombination."},
+  {ch:"HS 3.1",t:"Rekontextualisierung",def:"Rekontextualisierung = Einbetten eines Textes in einen neuen Kontext. Bedeutung verändert sich, weil der neue Kontext andere Interpretationsrahmen aktiviert. Alltäglich in professioneller Kommunikation – riskant, wenn Bedeutungsverschiebungen unbemerkt bleiben.",ex:"Politiker sagt 'Das ist komplex.' – ohne Kontext in Social Media geteilt: wird als Überforderung rekontextualisiert. Bei Apple: interner Strategiebericht → Pressemitteilung = Rekontextualisierung.",link:"Rekontextualisierung löst Transformation aus. Literacy+ ist Voraussetzung, um sie zu erkennen und zu gestalten. Kontext-Wechsel (HS 1.1) = Rekontextualisierung."},
+  {ch:"HS 3.1",t:"Transformation",def:"Transformation = Umgestaltung sprachlicher Einheiten beim Wechsel zwischen Kontexten, Medien oder Textsorten. Konsequenz der Rekontextualisierung: Form, Sprache und Struktur eines Textes verändern sich mit dem Kontext.",ex:"Lange Podcast-Episode → Social-Media-Caption: mündlich, informell → schriftlich, verdichtet. Drehbuch → Film = Transformation durch Dreh und Schnitt.",link:"Transformation und Rekontextualisierung greifen ineinander. Wer Texte professionell transformiert, braucht Literacy+. Die Transformation betrifft auch Modalität: Welche Modi fallen weg, welche kommen dazu?"},
+  {ch:"HS 3.2",t:"Angemessenheit",def:"Angemessenheit = Ausmass, in dem ein Kommunikationsangebot den Erwartungen, der Motivation und den Fähigkeiten einer Zielgruppe entspricht. Kein absolutes Richtig/Falsch – immer relativ zu Kontext, Publikum und Zweck.",ex:"Arzt erklärt Diagnose nur in Fachsprache = korrekt, aber unangemessen. Kinderrechtskampagne in Behördensprache = verfehlt Zielgruppe. Simon muss bei Apple für intern/extern, techaffin/allgemein variieren.",link:"Angemessenheit verbindet Kontext-Wissen, Verständlichkeit und Stil. Unangemessene Kommunikation verstärkt den Digital Divide. Partizipation setzt Angemessenheit voraus."},
+  {ch:"HS 3.2",t:"Digital Divide",def:"Digital Divide = gesellschaftliche Spaltung zwischen Personen mit und ohne Zugang zu digitalen Infrastrukturen und Kompetenzen. Ursachen: fehlende Geräte, Internetverbindung, Literacy, Sprach- oder Altersbarrieren.",ex:"Ältere Person ohne Smartphone: kein Online-Arzttermin. Migrantin mit Sprachbarriere: findet sich auf Behörden-Website nicht zurecht. Schweiz: schlechtere Breitbandversorgung Land vs. Stadt.",link:"Digital Divide = Konsequenz fehlender Literacy und mangelnder Angemessenheit. Partizipation ist das Ziel, das durch den Divide gefährdet wird. Verständlichkeit ist das konkreteste Mittel zur Überbrückung."},
+  {ch:"HS 3.2",t:"Partizipation",def:"Partizipation = Möglichkeit, an Infrastrukturen, Angeboten und Diskursen einer Gesellschaft umfassend teilzuhaben. Sprachliche Kompetenz ist Grundvoraussetzung. Wer Sprache nicht versteht oder nicht produzieren kann, ist ausgeschlossen.",ex:"Demokratie: Wer Abstimmungsunterlagen nicht versteht, kann nicht informiert abstimmen. Digital: Wer keine Digital Literacy hat, ist von Onlinediskursen ausgeschlossen.",link:"Partizipation ist das übergeordnete Ziel; Literacy, Verständlichkeit und Angemessenheit sind die Mittel. Digital Divide ist das grösste Hindernis. Gendergerechte Sprache (FS 3.1) ist auch eine Form von Partizipationsförderung."},
+  {ch:"HS 3.2",t:"Verständlichkeit",def:"Verständlichkeit = Ausmass, in dem ein Text von seiner Zielgruppe adäquat verstanden werden kann. Einflussfaktoren auf Syntax- (Satzlänge), Semantik- (Wortwahl) und Pragmatikebene (Funktion). Immer relativ zu Publikum und Kontext.",ex:"'Leichte Sprache': kurze Sätze (S-P-O), keine Konjunktive, keine Genitivkonstruktionen. Gute Medienmitteilung: Inverted Pyramid, Zwischentitel, klare Terminologie.",link:"Verständlichkeit wirkt auf Syntax-, Semantik- und Pragmatikebene. Sie ist das Instrument gegen Digital Divide und für Partizipation. Angemessenheit ist der Rahmen: Ein Text kann verständlich, aber trotzdem unangemessen sein."},
+  {ch:"FS 1.1",t:"Kommunikation",def:"Kommunikation = intentionales kommunikatives Handeln: zielgerichtetes Handeln, das andere einbezieht (communicare = gemeinsam machen). Kann verbal, nonverbal (Mimik, Gestik, Proxemik) und paraverbal (Lautstärke, Tonhöhe, Intonation) erfolgen. Man kann nicht nicht kommunizieren.",ex:"Am Set kommuniziert Simon durch Anweisungen (verbal), Körperhaltung (nonverbal) und Tonfall (paraverbal). Wer in einem Meeting schweigt, kommuniziert Zustimmung, Desinteresse oder Unbehagen.",link:"Kommunikation ist der Oberbegriff. Frame strukturiert die Kommunikationssituation. Modus ist der Kanal. Nonverbal/paraverbal sind die nicht-sprachlichen Dimensionen."},
+  {ch:"FS 1.1",t:"Frame",def:"Frame (nach Heringer) = kognitiver Rahmen, der eine kommunikative Handlung strukturiert. 6 Parameter: Szenario (Ort/Zeit), Beteiligte und Rollen, Medien, Themen, Intention, Modus. Frames sind kulturell geprägt.",ex:"Frame eines Job-Interviews: Szenario (Büro, formell), Beteiligte (Bewerberin + HR), Thema (Qualifikationen), Modus (sachlich, höflich). Falscher Frame im Creative Pitch bei Apple (zu casual) = Inkongruenz.",link:"Frame strukturiert die Kommunikationssituation; Modus ist einer seiner Parameter. Framing (HS 1.1) = aktive Rahmensetzung; Frame = der kognitive Rahmen selbst."},
+  {ch:"FS 1.1",t:"Modus",def:"Modus (im Frame-Modell) = Art und Weise der Kommunikation: verbal mündlich oder schriftlich, direkt oder gewunden, synchron oder asynchron. Einer der sechs Frame-Parameter. Inkongruenz zwischen Modi stört die Kommunikation.",ex:"Hartes Feedback per Slack trifft anders als im Gespräch – nicht wegen des Inhalts, sondern wegen des Modus. Im Film: Monolog in Close-up (intensiv) vs. Totale (distanziert) – gleicher Text, andere Wirkung.",link:"Modus ist Teil des Frame-Modells. Inkongruenz zwischen Modi erzeugt Störung – Verbindung zu nonverbal/paraverbal. Mündlichkeit/Schriftlichkeit (FS 2.1) ist die normbezogene Dimension von Modus."},
+  {ch:"FS 1.1",t:"nonverbal, paraverbal",def:"Nonverbale Kommunikation = alle Kanäle ausserhalb der Sprache: Mimik, Gestik, Proxemik, Körperhaltung, Blickkontakt. Paraverbale Kommunikation = stimmlich-prosodische Eigenschaften: Lautstärke, Tempo, Tonhöhe, Pausen, Intonation.",ex:"'Ja, das klingt interessant' mit monotoner Stimme und verschränkten Armen = Inkongruenz: verbale Aussage und nonverbale Signale widersprechen sich. Am Set: ruhige, bestimmte Stimme erzeugt Vertrauen.",link:"Nonverbal/paraverbal sind Bestandteile des Modus. Sie entscheiden, ob eine Kritik als Angriff oder Feedback wahrgenommen wird. Im digitalen Raum fehlen nonverbale Signale – deshalb häufiger Missverständnisse. Emojis = digitaler Ersatz."},
+  {ch:"FS 1.2",t:"Muster",def:"Kommunikative Muster = wiederkehrende, kulturell geprägte Handlungsabfolgen und Formulierungskonventionen. Ermöglichen effiziente Kommunikation ohne ständige Neuaushandlung. Existieren auf Mikro-, Meso- und Makroebene.",ex:"Muster 'E-Mail mit Feedbackbitte': Betreff, freundliche Anrede, Sachverhalt, konkrete Bitte, Dank, Grussformel. Am Filmset: Call Sheet, Briefing, Dreh, Wrap = Produktionsmuster.",link:"Muster sind Grundbausteine für Effizienz an Schnittstellen. Mustervariation ist die situative Anpassung. Reibungsverluste entstehen, wenn Muster missachtet werden."},
+  {ch:"FS 1.2",t:"Schnittstelle, kommunikative",def:"Kommunikative Schnittstelle = offene Stelle in einem kommunikativen System, an der es sich mit anderen Systemen verbindet. Ebenen: Mikro (Mensch-Mensch), Meso (Abteilung-Abteilung), Makro (Organisation-Gesellschaft). Transformationsaufgaben entstehen an Schnittstellen.",ex:"Mikro: Simon gibt dem Cutter Feedback – unterschiedliche Wissensvoraussetzungen. Meso: Kreativteam übergibt Konzept an Legal – zwei Funktiolekte prallen aufeinander. Makro: Apple kommuniziert global.",link:"Schnittstellen sind der Ort, wo Muster unter Druck geraten. Reibungsverluste entstehen genau dort. Mustervariation ist die Antwort. Breites Repertoire (HS 2.1) = mehr Schnittstellen überbrückbar."},
+  {ch:"FS 1.2",t:"Reibungsverlust",def:"Reibungsverluste = Effizienzverluste und Kommunikationsprobleme an kommunikativen Schnittstellen, wenn Sprache, Muster oder Erwartungen nicht aufeinander abgestimmt sind. Unvermeidbar, aber minimierbar.",ex:"Sulzer Winterthur: Englisch als interne Unternehmenssprache – obwohl alle Mundart sprachen. Reibungsverluste: Missverständnisse, verlangsamte Entscheidungen. Massnahme wurde rückgängig gemacht.",link:"Reibungsverluste entstehen an Schnittstellen. Mustervariation ist die aktive Strategie zur Minimierung. Face-Threatening Acts (Nachbarbegriff) erzeugen Reibungsverluste auf der Beziehungsebene."},
+  {ch:"FS 1.2",t:"Mustervariation",def:"Mustervariation = bewusste, situative Anpassung kommunikativer Muster. Während Muster Stabilität bieten, erlaubt Mustervariation, auf besondere Kontexte oder Personen einzugehen.",ex:"Standard-Feedback: Positives → Kritik → Positives (Sandwich). Mustervariation im Vertrauensverhältnis: 'Die Szene funktioniert nicht, hier ist warum' – direkter, effizienter, situationsgerecht.",link:"Mustervariation setzt Musterwissen voraus. Sie reduziert Reibungsverluste, wenn das Standard-Muster an einer Schnittstelle nicht passt."},
+  {ch:"FS 2.1",t:"Deskription",def:"Deskription = beschreibender Ansatz in der Sprachwissenschaft: Sprache wird so analysiert, wie sie tatsächlich vorkommt – wertungsfrei und empirisch. Deskriptive Grammatiken erfassen auch Varianten, die von kodifizierten Normen abweichen.",ex:"Deskriptiv: Viele Muttersprachler:innen sagen 'wegen dem Regen' (Dativ) statt 'wegen des Regens' (Genitiv). Corpus-Analyse belegt die Frequenz. Deskription sagt: 'So wird gesprochen.'",link:"Deskription steht im Kontrast zur Präskription (Nachbarbegriff!). Sprachgebrauchsnormen entstehen durch Deskription. Korpora (HS 1.2) sind das Hauptwerkzeug."},
+  {ch:"FS 2.1",t:"Mündlichkeit",def:"Konzeptionelle Mündlichkeit = nähesprachlicher, interaktionsorientierter Sprachgebrauch – auch wenn schriftlich realisiert. Mündlichkeit und Schriftlichkeit sind Pole eines Kontinuums, keine absoluten Gegensätze. Digitale Kommunikation verwischt die Grenzen.",ex:"WhatsApp-Text: 'hey kannst du kommen? 😅' – schriftlich realisiert, aber konzeptionell mündlich (keine Grossschreibung, Emoji, direkt). Formelle Behörden-E-Mail im WhatsApp-Stil = Modus-Inkongruenz.",link:"Mündlichkeit hängt mit Sprachgebrauchsnormen zusammen. Deskription beschreibt diese Unterschiede. Angemessenheit (HS 3.2) = die richtige konzeptionelle Dimension wählen."},
+  {ch:"FS 2.1",t:"Schriftlichkeit",def:"Konzeptionelle Schriftlichkeit = distanzorientierter, geplanter, normgebundener Sprachgebrauch. Auch mündlich möglich: ein vorbereiteter Vortrag ist konzeptionell schriftlich. Online-Kommunikation erzeugt Hybridformen.",ex:"Formeller Geschäftsbrief: konzeptionell schriftlich (geplant, distanziert, normgebunden). Vorbereitetes Statement im Interview: konzeptionell schriftlich, medial mündlich.",link:"Schriftlichkeit ist der Gegenpol zu Mündlichkeit. Sprachgebrauchsnormen für schriftliche Kontexte unterscheiden sich stark von mündlichen. Präskription (Nachbarbegriff) schreibt Schriftlichkeitsnormen vor."},
+  {ch:"FS 2.1",t:"Sprachgebrauchsnorm",def:"Sprachgebrauchsnormen = informelle, deskriptiv beschriebene Regeln, die sich im tatsächlichen Sprachgebrauch einer Gemeinschaft herausgebildet haben. Können von kodifizierten Zielnormen abweichen.",ex:"In WhatsApp: keine Grossschreibung, Emojis, Abkürzungen ('thx', 'btw') – niemand hat das vorgeschrieben, es hat sich entwickelt. Deutschschweiz: Mundartschreiben in privater digitaler Kommunikation.",link:"Sprachgebrauchsnormen entstehen durch Deskription und unterscheiden sich von Zielnormen (Präskription). Sprachwandel (FS 3.1) beginnt oft damit, dass Abweichungen zur neuen Sprachgebrauchsnorm werden."},
+  {ch:"FS 2.2",t:"Bias, algorithmischer",def:"Algorithmischer Bias = systematische Verzerrungen in KI-System-Ausgaben, die aus Verzerrungen in Trainingsdaten oder Algorithmus resultieren. Besonders bekannt: Gender Bias, regionale Sprachvariation, kulturelle Stereotype.",ex:"Gender Bias in MÜ: 'She is a doctor' → 'Er ist ein Arzt' (frühere DeepL-Versionen). Gesichtserkennung erkennt dunklere Hautfarben schlechter bei mehrheitlich heller Trainingsdaten.",link:"Bias entsteht durch das GIGO-Prinzip. Post-Editing ist die menschliche Korrekturmaßnahme. Gender Bias verbindet FS 2.2 direkt mit FS 3.1 (gendergerechte Sprache)."},
+  {ch:"FS 2.2",t:"GIGO-Prinzip",def:"GIGO = 'Garbage In, Garbage Out'. KI-Systeme können nur so gut sein wie ihre Trainingsdaten. Schlechte, einseitige oder lückenhafte Eingabedaten erzeugen schlechte Ausgaben – unabhängig von der Algorithmus-Qualität.",ex:"DeepL mit schlecht übersetzten Webinhalten trainiert → reproduziert diese Fehler. Bei Minderheitensprachen (z.B. Rätoromanisch) funktioniert MÜ deutlich schlechter, weil Trainingsdaten fehlen.",link:"GIGO erklärt algorithmischen Bias. Post-Editing ist die menschliche Antwort. Kreativität als menschlicher Mehrwert ist GIGO-resistent."},
+  {ch:"FS 2.2",t:"Kreativität",def:"Kreativität als menschlicher Mehrwert = Fähigkeit, sprachliche Besonderheiten (Metaphern, Idiome, Wortspiele, kulturspezifische Referenzen) kreativ zu übertragen, was maschinelle Systeme nicht können.",ex:"MÜ übersetzt 'nicht alle Tassen im Schrank haben' wörtlich – keinen Sinn. Kreativ: 'not playing with a full deck'. Apples 'Think different' braucht kreative Äquivalente, keine Wörtlichkeit.",link:"Kreativität ist der menschliche Mehrwert, den GIGO-anfällige Systeme nicht replizieren können. Post-Editing braucht Kreativität. Kreativität = auch eine Stilentscheidung (HS 1.1)."},
+  {ch:"FS 2.2",t:"Post-Editing",def:"Post-Editing = Überprüfung und Korrektur maschinell übersetzter Texte durch menschliche Sprachexpertinnen. Erfordert hohe Konzentration: grammatisch korrekte Sätze können inhaltlich falsch übersetzt sein.",ex:"Übersetzer korrigiert DeepL-Übersetzung einer Packungsbeilage: falsche Terminologie (GIGO-Problem), Redewendungen idiomatisch übersetzen, kulturelle Angemessenheit prüfen.",link:"Post-Editing ist die direkte menschliche Antwort auf GIGO und algorithmischen Bias. Es erfordert Kreativität. Translation Plagiarism (Nachbarbegriff) = das Gegenteil."},
+  {ch:"FS 3.1",t:"Doing Gender",def:"Doing Gender = Prozess, durch den Geschlechterkategorien durch alltägliche Sprachhandlungen aktiv (re-)produziert werden. Geschlecht ist keine fixe Eigenschaft, sondern eine interaktive Leistung.",ex:"Im Bewerbungsgespräch: Frauen für dieselbe direkte Aussage als 'aggressiv' wahrgenommen, Männer als 'durchsetzungsstark'. MÜ-Systeme reproduzieren Doing-Gender-Stereotypen (algorithmischer Bias).",link:"Doing Gender erklärt, warum gendergerechte Sprache notwendig ist. Es ist Triebkraft von Sprachwandel. Kontroverse entsteht, weil Doing Gender als 'natürlich' empfunden wird."},
+  {ch:"FS 3.1",t:"Kontroverse",def:"Sprachpolitische Kontroverse = gesellschaftliche Auseinandersetzung über Normen und Formen des Sprachgebrauchs. Entsteht, wenn Sprachinnovationen auf bestehende Normen treffen und Wertvorstellungen aufeinanderprallen.",ex:"Gendern-Kontroverse: Befürworterinnen = Sichtbarkeit und Gleichstellung. Gegnerinnen = Sprachzwang, mangelnde Lesbarkeit. Mehrere Schweizer Kantone haben gendergerechte Sprache in offiziellen Dokumenten eingeschränkt.",link:"Kontroverse ist der gesellschaftliche Kontext von Sprachwandel und Doing Gender. Als Sprachprofi muss Simon informiert Stellung beziehen. Kontroversen zeigen: Sprache ist nie neutral."},
+  {ch:"FS 3.1",t:"Sprache, gendergerechte",def:"Gendergerechte Sprache = sprachliche Praxis mit dem Ziel, alle Geschlechter sichtbar zu machen und Diskriminierung zu vermeiden. Formen: Doppelnennung, neutrale Formen ('Lehrpersonen', 'Studierende'), Gender-Stern (*), Doppelpunkt (:).",ex:"ZHAW: 'Studierende' und 'Lehrpersonen' als Standardformen. Apple US: 'they/them' als Singular-Pronomen. In Filmen: Bewusster Einsatz diverser Figuren.",link:"Gendergerechte Sprache ist das Ergebnis des Doing-Gender-Bewusstseins und ein Treiber von Sprachwandel. Kontroverse entsteht an der Schnittstelle zwischen Sprachinnovation und bestehenden Normen."},
+  {ch:"FS 3.1",t:"Sprachwandel",def:"Sprachwandel = Prozess, durch den sich Sprachen über die Zeit verändern. Kein naturwüchsiger Vorgang, sondern Spiegel gesellschaftlicher Veränderungen und sprachpolitischer Auseinandersetzungen.",ex:"Gender-Stern (*) und Doppelpunkt (:) als Sprachinnovationen der letzten 20 Jahre. 'Corona', 'Lockdown', 'Homeoffice' = schneller Sprachwandel als Reaktion auf gesellschaftliche Ereignisse.",link:"Sprachwandel ist der übergeordnete Prozess; gendergerechte Sprache und Doing Gender sind Treiber. Sprachgebrauchsnormen (FS 2.1) sind das Ergebnis stabilisierter Sprachveränderungen."},
+  {ch:"FS 3.2",t:"Funktion, sprachbasierte",def:"Sprachbasierte Funktionen = Textverarbeitungsfunktionen, die auf linguistischen Strukturen operieren (Wörter, Phrasen, Sätze), nicht auf reinen Zeichenketten. Dazu: Verb-Markierung, intelligentes Suchen-Ersetzen mit Flexion, Navigationsfunktionen.",ex:"iA Writer markiert alle Verben farbig. Intelligentes Suchen-Ersetzen: 'Hütte' → 'Palast' inklusive Flexion (die Hütten → die Paläste). Autokorrektur, Diktiersoftware = sprachbasierte Alltagsfunktionen.",link:"Sprachbasierte Funktionen sind die technische Grundlage für Predictive Texting und Textgenerierung. Speech-to-Text ist selbst eine sprachbasierte Funktion."},
+  {ch:"FS 3.2",t:"Predictive Texting",def:"Predictive Texting = automatische Vorschlagsfunktion: Basierend auf dem bereits Geschriebenen werden mögliche Folgewörter oder -phrasen vorgeschlagen. Reduziert Tippaufwand – kann aber zu uniformem Stil führen.",ex:"Smartphone-Tastatur: Nach 'Mit freundlichen' erscheint 'Grüssen'. LightKey für Anwälte: domänenspezifische Phrasen werden vorgeschlagen. Bei kreativen Texten: Gefahr der Vorhersehbarkeit.",link:"Predictive Texting ist die Vorstufe zur Textgenerierung. Es basiert auf sprachbasierten Funktionen und Trainingsdaten (GIGO-Risiko). Speech-to-Text und Predictive Texting sind im Alltag oft kombiniert."},
+  {ch:"FS 3.2",t:"Textgenerierung",def:"Textgenerierung = vollautomatische Produktion von Texten durch KI-Systeme (GPT-basierte Modelle wie ChatGPT). Eingabe: Prompt. Ausgabe: Texte kaum noch von menschlicher Produktion unterscheidbar. Konsequenzen für Sprachberufe, Urheberrecht, Arbeitsmarkt.",ex:"Reuters-Sportberichte: Statistiken rein, Artikel raus – vollautomatisch. Simon könnte einen Erst-Entwurf für eine Apple-Pressemitteilung generieren lassen und dann Post-Editing anwenden.",link:"Textgenerierung ist die Weiterentwicklung von Predictive Texting. Braucht sprachbasierte Funktionen und Trainingsdaten (GIGO). Menschlicher Mehrwert: Kreativität (FS 2.2), Kontextverständnis, ethische Verantwortung."},
+  {ch:"FS 3.2",t:"Speech-to-Text",def:"Speech-to-Text = automatische Umwandlung gesprochener Sprache in Text. Moderne Systeme benötigen kein individuelles Training. Typische Fehler: Real-Word Errors = korrekt geschriebene, aber falsch erkannte Wörter.",ex:"Simon nutzt Voice-to-Text auf dem iPhone für Claude-Anfragen. Real-Word Error: 'Der Film ist sehr lang' → 'Der Film ist sehr blank' – korrekt geschrieben, inhaltlich falsch. Nur Lesen, nicht Rechtschreibprüfung, erkennt das.",link:"Speech-to-Text ist eine sprachbasierte Funktion und Voraussetzung für viele Tools. Real-Word Errors vs. Rechtschreibfehler = wichtiger Unterschied für Sprachprofis. Predictive Texting und Speech-to-Text sind oft kombiniert."}
+];
+
+let deck = [...ALL];
+let idx = 0;
+let flipped = false;
+const known = new Set();
+const unknown = new Set();
+
+function render() {
+  if (!deck.length) return;
+  const c = deck[idx];
+  document.getElementById('frontTerm').textContent = c.t;
+  document.getElementById('chBadge').textContent = c.ch;
+  document.getElementById('cardNum').textContent = 'Karte ' + (idx + 1);
+  document.getElementById('bDef').textContent = c.def;
+  document.getElementById('bEx').textContent = c.ex;
+  document.getElementById('bLink').textContent = c.link;
+  const pos = idx + 1;
+  const tot = deck.length;
+  document.getElementById('navCount').textContent = pos + ' / ' + tot;
+  document.getElementById('progFill').style.width = (pos / tot * 100) + '%';
+  document.getElementById('progLabel').textContent = pos + ' / ' + tot;
+  document.getElementById('cardWrap').classList.remove('flipped');
+  document.getElementById('reviewRow').classList.remove('visible');
+  flipped = false;
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').disabled = idx === deck.length - 1;
+}
+
+function flipCard() {
+  flipped = !flipped;
+  document.getElementById('cardWrap').classList.toggle('flipped', flipped);
+  document.getElementById('reviewRow').classList.toggle('visible', flipped);
+}
+
+function next() { if (idx < deck.length - 1) { idx++; render(); } }
+function prev() { if (idx > 0) { idx--; render(); } }
+
+function mark(ok) {
+  const t = deck[idx].t;
+  if (ok) { known.add(t); unknown.delete(t); }
+  else { unknown.add(t); known.delete(t); }
+  updateStats();
+  if (idx < deck.length - 1) { idx++; render(); }
+}
+
+function updateStats() {
+  const tot = deck.length;
+  document.getElementById('sTot').textContent = tot;
+  document.getElementById('sOk').textContent = known.size;
+  document.getElementById('sNok').textContent = unknown.size;
+  document.getElementById('sRem').textContent = Math.max(0, tot - known.size - unknown.size);
+}
+
+function shuffleDeck() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  idx = 0; known.clear(); unknown.clear();
+  render(); updateStats();
+}
+
+function filterChapter() {
+  const ch = document.getElementById('chapterSel').value;
+  deck = ch === 'all' ? [...ALL] : ALL.filter(c => c.ch === ch);
+  idx = 0; known.clear(); unknown.clear();
+  render(); updateStats();
+}
+
+// Build print grid
+function buildPrintGrid() {
+  const grid = document.getElementById('printGrid');
+  grid.innerHTML = ALL.map(c => `
+    <div class="print-card">
+      <div class="pc-ch">${c.ch}</div>
+      <div class="pc-term">${c.t}</div>
+      <div class="pc-label pc-def-l">Definition</div>
+      <div class="pc-body">${c.def}</div>
+      <div class="pc-label pc-ex-l">Beispiel</div>
+      <div class="pc-body">${c.ex}</div>
+      <div class="pc-label pc-link-l">Verknüpfung</div>
+      <div class="pc-body">${c.link}</div>
+    </div>`).join('');
+}
+
+// Swipe support
+let startX = 0;
+document.getElementById('cardWrap').addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, {passive:true});
+document.getElementById('cardWrap').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - startX;
+  if (Math.abs(dx) > 60) { if (dx < 0) next(); else prev(); }
+}, {passive:true});
+
+buildPrintGrid();
+render();
+</script>
+</body>
+</html>
